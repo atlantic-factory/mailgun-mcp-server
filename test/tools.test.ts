@@ -310,6 +310,33 @@ describe("buildOpenApiTools()", () => {
       "post-v3-lists": false,
     });
   });
+
+  test("sets title and destructiveHint annotations", () => {
+    const spec: OpenApiSpec = {
+      paths: {
+        "/v4/domains": { get: { summary: "Get domains", parameters: [] } },
+        "/v3/{domain_name}/messages": { post: { summary: "Send an email", parameters: [] } },
+        "/v3/lists": { post: { summary: "Create a mailing list", parameters: [] } },
+      },
+    };
+    const mockRegisterTool = registerAll(spec, "all");
+
+    const annotationsByTitle = Object.fromEntries(
+      mockRegisterTool.mock.calls.map((c) => {
+        const config = c[1] as { title?: string; annotations?: Record<string, unknown> };
+        return [config.title, config.annotations];
+      }),
+    );
+    expect(annotationsByTitle).toEqual({
+      "Get domains": { title: "Get domains", readOnlyHint: true, destructiveHint: false },
+      "Send an email": { title: "Send an email", readOnlyHint: false, destructiveHint: true },
+      "Create a mailing list": {
+        title: "Create a mailing list",
+        readOnlyHint: false,
+        destructiveHint: false,
+      },
+    });
+  });
 });
 
 describe("formatErrorMessage()", () => {

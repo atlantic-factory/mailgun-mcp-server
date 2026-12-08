@@ -94,12 +94,16 @@ export function registerTool(
   classification: ToolClassification,
 ): RegisteredTool {
   const httpMethod = method.toUpperCase();
+  const { annotations, _meta } = toolConfig(classification);
+  // The operation summary serves as both the display title and the description.
   return server.registerTool(
     toolId,
     {
+      title: toolDescription,
       description: toolDescription,
       inputSchema: paramsSchema,
-      ...toolConfig(classification),
+      annotations: { title: toolDescription, ...annotations },
+      _meta,
     },
     async (params) => {
       try {

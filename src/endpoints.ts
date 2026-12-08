@@ -8,6 +8,7 @@ export type EndpointEntry =
       tags?: readonly Tag[];
       core?: boolean;
       readOnly?: boolean;
+      destructive?: boolean;
     };
 
 export interface ToolsetEndpoint {
@@ -19,6 +20,7 @@ export interface ParsedEndpointEntry extends ToolClassification {
   method: string;
   path: string;
   toolNameOverride?: string;
+  destructive: boolean;
 }
 
 function toSpec(entry: EndpointEntry): Exclude<EndpointEntry, string> {
@@ -32,6 +34,7 @@ export function endpointLabel({ entry }: ToolsetEndpoint): string {
 export function parseEndpointEntry({ toolset, entry }: ToolsetEndpoint): ParsedEndpointEntry {
   const spec = toSpec(entry);
   const [method, path] = spec.endpoint.split(" ");
+  const readOnly = spec.readOnly ?? method.toUpperCase() === "GET";
   return {
     method,
     path,
@@ -39,13 +42,16 @@ export function parseEndpointEntry({ toolset, entry }: ToolsetEndpoint): ParsedE
     tags: spec.tags && spec.tags.length > 0 ? spec.tags : [toolsetTag(toolset)],
     toolset,
     core: spec.core ?? false,
-    readOnly: spec.readOnly ?? method.toUpperCase() === "GET",
+    readOnly,
+    destructive: !readOnly && (spec.destructive ?? true),
   };
 }
 
 // Endpoints are grouped by toolset. Plain strings take their tag from the toolset and are
 // read-only when they are GET requests. Object form can be used to set a tool name, mark a
 // tool as `core` (loaded at startup in dynamic mode), or mark a non-GET query as `readOnly`.
+// Writes are destructive unless marked `destructive: false`, which is reserved for creates
+// that cannot overwrite existing data or send email.
 // Example:
 // {
 //   endpoint: "POST /v3/{domain_name}/some-query",
@@ -75,7 +81,7 @@ export const endpointGroups: Readonly<Record<ToolsetId, readonly EndpointEntry[]
 
   "send.webhooks": [
     "GET /v3/domains/{domain}/webhooks",
-    "POST /v3/domains/{domain}/webhooks",
+    { endpoint: "POST /v3/domains/{domain}/webhooks", destructive: false },
     "GET /v3/domains/{domain_name}/webhooks/{webhook_name}",
     "PUT /v3/domains/{domain_name}/webhooks/{webhook_name}",
   ],
@@ -131,7 +137,7 @@ export const endpointGroups: Readonly<Record<ToolsetId, readonly EndpointEntry[]
 
   "send.lists": [
     "GET /v3/lists",
-    "POST /v3/lists",
+    { endpoint: "POST /v3/lists", destructive: false },
     "GET /v3/lists/{list_address}",
     "PUT /v3/lists/{list_address}",
     "GET /v3/lists/{list_address}/members",
@@ -142,7 +148,7 @@ export const endpointGroups: Readonly<Record<ToolsetId, readonly EndpointEntry[]
 
   "send.templates": [
     { endpoint: "GET /v3/{domain_name}/templates", core: true },
-    "POST /v3/{domain_name}/templates",
+    { endpoint: "POST /v3/{domain_name}/templates", destructive: false },
     "GET /v3/{domain_name}/templates/{template_name}",
     "PUT /v3/{domain_name}/templates/{template_name}",
     "GET /v3/{domain_name}/templates/{template_name}/versions",

@@ -206,6 +206,31 @@ describe("readOnly classification", () => {
   });
 });
 
+describe("destructive classification", () => {
+  const parsed = endpoints.map((endpoint) => parseEndpointEntry(endpoint));
+
+  test("read-only endpoints are never destructive", () => {
+    expect(parsed.filter((e) => e.readOnly && e.destructive)).toEqual([]);
+  });
+
+  test("only additive creates are non-destructive writes", () => {
+    const additive = parsed
+      .filter((e) => !e.readOnly && !e.destructive)
+      .map(({ method, path }) => `${method} ${path}`);
+    expect(additive).toEqual([
+      "POST /v3/domains/{domain}/webhooks",
+      "POST /v3/lists",
+      "POST /v3/{domain_name}/templates",
+    ]);
+  });
+
+  test("sending and resending email is destructive", () => {
+    const byEndpoint = new Map(parsed.map((e) => [`${e.method} ${e.path}`, e.destructive]));
+    expect(byEndpoint.get("POST /v3/{domain_name}/messages")).toBe(true);
+    expect(byEndpoint.get("POST /v3/domains/{domain_name}/messages/{storage_key}")).toBe(true);
+  });
+});
+
 describe("schema property key validation against Anthropic API pattern", () => {
   const KEY_PATTERN = /^[a-zA-Z0-9_.-]{1,64}$/;
 
