@@ -259,6 +259,7 @@ export function register(
   return server.registerTool(
     TOOL_NAME,
     {
+      title: "Run email preview QA",
       description:
         "Create and summarize an email preview QA test from HTML. This CREATES one remote Mailgun Inspect preview test and CONSUMES preview quota; it does NOT send email. It issues exactly one create request, polls the render/checks until they settle or the timeout is reached, and returns counts and result references. V2 creation is not idempotent and this tool never auto-retries the create: on a timeout it returns partial results with timed_out=true (resume with get_email_preview_qa), and on an ambiguous failure it reports that a test may have been created and recommends list_preview_tests (filtered by subject and a from/to window around the create time) rather than creating another.",
       inputSchema: {

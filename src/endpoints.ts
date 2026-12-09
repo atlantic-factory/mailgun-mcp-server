@@ -8,6 +8,7 @@ export type EndpointEntry =
       tags?: readonly Tag[];
       core?: boolean;
       readOnly?: boolean;
+      destructive?: boolean;
     };
 
 export interface ToolsetEndpoint {
@@ -32,6 +33,7 @@ export function endpointLabel({ entry }: ToolsetEndpoint): string {
 export function parseEndpointEntry({ toolset, entry }: ToolsetEndpoint): ParsedEndpointEntry {
   const spec = toSpec(entry);
   const [method, path] = spec.endpoint.split(" ");
+  const readOnly = spec.readOnly ?? method.toUpperCase() === "GET";
   return {
     method,
     path,
@@ -39,13 +41,15 @@ export function parseEndpointEntry({ toolset, entry }: ToolsetEndpoint): ParsedE
     tags: spec.tags && spec.tags.length > 0 ? spec.tags : [toolsetTag(toolset)],
     toolset,
     core: spec.core ?? false,
-    readOnly: spec.readOnly ?? method.toUpperCase() === "GET",
+    readOnly,
+    destructive: !readOnly && (spec.destructive ?? true),
   };
 }
 
-// Endpoints are grouped by toolset. Plain strings take their tag from the toolset and are
-// read-only when they are GET requests. Object form can be used to set a tool name, mark a
-// tool as `core` (loaded at startup in dynamic mode), or mark a non-GET query as `readOnly`.
+// Endpoints are grouped by toolset. Plain strings take their tag from the toolset, are
+// read-only when they are GET requests, and destructive otherwise. Object form can be used to
+// set a tool name, mark a tool as `core` (loaded at startup in dynamic mode), mark a non-GET
+// query as `readOnly`, or mark a write that only adds data as `destructive: false`.
 // Example:
 // {
 //   endpoint: "POST /v3/{domain_name}/some-query",
@@ -63,7 +67,8 @@ export const endpointGroups: Readonly<Record<ToolsetId, readonly EndpointEntry[]
     // Domains
     { endpoint: "GET /v4/domains", core: true },
     { endpoint: "GET /v4/domains/{name}", core: true },
-    { endpoint: "PUT /v4/domains/{name}/verify", core: true },
+    // Re-checks the domain's DNS records.
+    { endpoint: "PUT /v4/domains/{name}/verify", core: true, destructive: false },
     "GET /v3/domains/{name}/sending_queues",
 
     // Domain Tracking
@@ -75,7 +80,7 @@ export const endpointGroups: Readonly<Record<ToolsetId, readonly EndpointEntry[]
 
   "send.webhooks": [
     "GET /v3/domains/{domain}/webhooks",
-    "POST /v3/domains/{domain}/webhooks",
+    { endpoint: "POST /v3/domains/{domain}/webhooks", destructive: false },
     "GET /v3/domains/{domain_name}/webhooks/{webhook_name}",
     "PUT /v3/domains/{domain_name}/webhooks/{webhook_name}",
   ],
@@ -131,10 +136,11 @@ export const endpointGroups: Readonly<Record<ToolsetId, readonly EndpointEntry[]
 
   "send.lists": [
     "GET /v3/lists",
-    "POST /v3/lists",
+    { endpoint: "POST /v3/lists", destructive: false },
     "GET /v3/lists/{list_address}",
     "PUT /v3/lists/{list_address}",
     "GET /v3/lists/{list_address}/members",
+    // Destructive: `upsert` overwrites an existing member.
     "POST /v3/lists/{list_address}/members",
     "GET /v3/lists/{list_address}/members/{member_address}",
     "PUT /v3/lists/{list_address}/members/{member_address}",
@@ -142,10 +148,11 @@ export const endpointGroups: Readonly<Record<ToolsetId, readonly EndpointEntry[]
 
   "send.templates": [
     { endpoint: "GET /v3/{domain_name}/templates", core: true },
-    "POST /v3/{domain_name}/templates",
+    { endpoint: "POST /v3/{domain_name}/templates", destructive: false },
     "GET /v3/{domain_name}/templates/{template_name}",
     "PUT /v3/{domain_name}/templates/{template_name}",
     "GET /v3/{domain_name}/templates/{template_name}/versions",
+    // Destructive: `active` replaces the version the template sends.
     "POST /v3/{domain_name}/templates/{template_name}/versions",
     "GET /v3/{domain_name}/templates/{template_name}/versions/{version_name}",
     "PUT /v3/{domain_name}/templates/{template_name}/versions/{version_name}",

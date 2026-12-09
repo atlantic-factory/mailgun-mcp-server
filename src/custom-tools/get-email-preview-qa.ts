@@ -68,6 +68,7 @@ export function register(
   return server.registerTool(
     TOOL_NAME,
     {
+      title: "Get email preview QA",
       description:
         "Resume and summarize an existing email preview QA test. Polls the render status of a test id until it settles (or the timeout is reached), retrieves the requested structured-check results (links, images, accessibility, code analysis), and returns counts and result references. Does not create a test; use run_email_preview_qa to create one.",
       inputSchema: {

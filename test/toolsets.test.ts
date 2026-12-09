@@ -29,6 +29,7 @@ function buildLoader(): { server: McpServer; loader: ToolLoader } {
       toolset: "send.templates",
       core: false,
       readOnly: true,
+      destructive: false,
       ...classification,
       handle,
     });

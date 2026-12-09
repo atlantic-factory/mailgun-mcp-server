@@ -44,6 +44,8 @@ export interface ToolClassification {
   toolset: ToolsetId;
   core: boolean;
   readOnly: boolean;
+  // Overwrites or sends something that can't be taken back. Always false for read-only tools.
+  destructive: boolean;
 }
 
 const KNOWN_TAG_SET: ReadonlySet<string> = new Set<string>(KNOWN_TAGS);
@@ -62,11 +64,14 @@ export function toolsetTag(toolset: ToolsetId): Tag {
 }
 
 export function toolConfig(classification: ToolClassification): {
-  annotations: { readOnlyHint: boolean };
+  annotations: { readOnlyHint: boolean; destructiveHint: boolean };
   _meta: Record<string, unknown>;
 } {
   return {
-    annotations: { readOnlyHint: classification.readOnly },
+    annotations: {
+      readOnlyHint: classification.readOnly,
+      destructiveHint: classification.destructive,
+    },
     _meta: {
       [META_TAGS_KEY]: [...classification.tags],
       [META_TOOLSET_KEY]: classification.toolset,

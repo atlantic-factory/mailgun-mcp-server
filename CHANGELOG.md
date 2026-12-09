@@ -8,6 +8,10 @@
   answers without auth. Configure with `PORT`, `HOST`, `MAILGUN_API_REGION`, and
   `MAILGUN_API_HOSTNAME`. `MAILGUN_MCP_TAGS` isn't supported on this entrypoint yet.
   The stdio CLI is unchanged.
+- **`title` and `destructiveHint`** on every tool, next to `readOnlyHint`. Generated tools
+  take their title from the operation summary. Sending or resending email and updating
+  tracking settings, webhooks, routes, lists, members, and templates are marked
+  destructive; creating a webhook, list, or template and verifying a domain are not.
 
 ## 2.4.0
 

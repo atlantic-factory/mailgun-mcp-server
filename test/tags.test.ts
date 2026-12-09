@@ -14,6 +14,7 @@ const tool = (overrides: Partial<ToolClassification> = {}): ToolClassification =
   toolset: "send.templates",
   core: false,
   readOnly: true,
+  destructive: false,
   ...overrides,
 });
 

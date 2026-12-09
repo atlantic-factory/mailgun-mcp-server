@@ -219,6 +219,7 @@ export function registerMetaTools(server: McpServer, loader: ToolLoader): void {
   server.registerTool(
     LIST_TOOLSETS,
     {
+      title: "List Mailgun toolsets",
       description:
         "List the Mailgun toolsets and every tool in them, including tools that aren't loaded yet. " +
         "Use this when a task needs a Mailgun capability you don't see in your tools. " +
@@ -229,7 +230,7 @@ export function registerMetaTools(server: McpServer, loader: ToolLoader): void {
           .optional()
           .describe("Tool name, for example get-v3-domain-templates-template."),
       },
-      annotations: { readOnlyHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false },
     },
     ({ tool }) =>
       tool ? toolDetails(loader, tool) : textResult(formatToolsetSummary(loader.summary())),
@@ -239,6 +240,7 @@ export function registerMetaTools(server: McpServer, loader: ToolLoader): void {
   server.registerTool(
     ENABLE_TOOLSET,
     {
+      title: "Load Mailgun toolsets",
       description:
         "Load more Mailgun tools. Only a small core set is loaded at startup; the rest are grouped " +
         `into these toolsets:\n${catalog}\nReturns the names of the loaded tools. ` +
@@ -257,6 +259,7 @@ export function registerMetaTools(server: McpServer, loader: ToolLoader): void {
   server.registerTool(
     CALL_TOOL,
     {
+      title: "Run a read-only Mailgun tool",
       description:
         "Run a read-only Mailgun tool by name, whether or not its toolset is loaded. Use it only " +
         "for tools that aren't in your tool list; otherwise call the tool directly. " +
@@ -271,7 +274,7 @@ export function registerMetaTools(server: McpServer, loader: ToolLoader): void {
           .optional()
           .describe("Arguments for the tool, matching its input schema."),
       },
-      annotations: { readOnlyHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false },
     },
     ({ name, arguments: args }, extra) => callTool(loader, name, args ?? {}, extra),
   );

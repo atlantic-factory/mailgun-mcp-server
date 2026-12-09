@@ -31,6 +31,7 @@ const customTools: readonly CustomToolManifestEntry[] = [
     toolset: "send.analytics",
     core: true,
     readOnly: true,
+    destructive: false,
     register: registerGetMetricsSummary,
   },
   {
@@ -39,6 +40,7 @@ const customTools: readonly CustomToolManifestEntry[] = [
     toolset: "inspect",
     core: false,
     readOnly: true,
+    destructive: false,
     register: registerGetEmailPreviewQa,
   },
   {
@@ -46,8 +48,9 @@ const customTools: readonly CustomToolManifestEntry[] = [
     tags: ["inspect"],
     toolset: "inspect",
     core: false,
-    // Creates a preview test and consumes quota.
+    // Creates a preview test and consumes quota, but sends no email and overwrites nothing.
     readOnly: false,
+    destructive: false,
     register: registerRunEmailPreviewQa,
   },
 ];

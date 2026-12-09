@@ -97,6 +97,8 @@ export function registerTool(
   return server.registerTool(
     toolId,
     {
+      // The operation summary is short enough to be the tool's display title as well.
+      title: toolDescription,
       description: toolDescription,
       inputSchema: paramsSchema,
       ...toolConfig(classification),

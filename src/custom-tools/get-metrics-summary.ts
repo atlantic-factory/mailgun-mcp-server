@@ -197,6 +197,7 @@ export function register(
   return server.registerTool(
     TOOL_NAME,
     {
+      title: "Get metrics summary",
       description:
         "Retrieve a structured summary of key sending metrics (counts and computed rates) for a domain and time window. Returns raw counts, decimal rates, and data-gap reporting. Use as a data primitive for delivery-health questions.",
       inputSchema,

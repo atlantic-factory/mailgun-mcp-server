@@ -242,13 +242,14 @@ describe("buildMetricsRequestBody() window guardrails", () => {
 });
 
 describe("register()", () => {
-  test("attaches _meta and readOnlyHint from the supplied classification", () => {
+  test("attaches _meta and annotation hints from the supplied classification", () => {
     const mockRegisterTool = vi.fn<(...args: unknown[]) => void>();
     register({ registerTool: mockRegisterTool } as never, mailgunConfig, {
       tags: ["send"],
       toolset: "send.analytics",
       core: true,
       readOnly: true,
+      destructive: false,
     });
 
     expect(mockRegisterTool).toHaveBeenCalled();
@@ -260,7 +261,7 @@ describe("register()", () => {
       "com.mailgun/tags": ["send"],
       "com.mailgun/toolset": "send.analytics",
     });
-    expect(config.annotations).toEqual({ readOnlyHint: true });
+    expect(config.annotations).toEqual({ readOnlyHint: true, destructiveHint: false });
   });
 });
 

@@ -325,6 +325,31 @@ describe("static modes", () => {
       [],
     );
   });
+
+  test("every tool has a title and explicit readOnlyHint and destructiveHint", async () => {
+    await connect("all");
+    const { tools } = await client.listTools();
+    const annotations = (name: string) => tools.find((tool) => tool.name === name)!.annotations;
+
+    const missing = tools.filter(
+      (tool) =>
+        !tool.title ||
+        typeof tool.annotations?.readOnlyHint !== "boolean" ||
+        typeof tool.annotations?.destructiveHint !== "boolean",
+    );
+    expect(missing.map((tool) => tool.name)).toEqual([]);
+    expect(
+      tools.filter((tool) => tool.annotations!.readOnlyHint && tool.annotations!.destructiveHint),
+    ).toEqual([]);
+    expect(annotations("post-v3-domain-messages")).toEqual({
+      readOnlyHint: false,
+      destructiveHint: true,
+    });
+    expect(annotations("post-v1-analytics-metrics")).toEqual({
+      readOnlyHint: true,
+      destructiveHint: false,
+    });
+  });
 });
 
 describe("one server per caller", () => {

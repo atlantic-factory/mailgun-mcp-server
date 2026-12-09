@@ -288,26 +288,43 @@ describe("buildOpenApiTools()", () => {
     });
   });
 
-  test("sets readOnlyHint from the endpoint's readOnly classification", () => {
+  test("sets the title from the summary and the hints from the endpoint's classification", () => {
     const spec: OpenApiSpec = {
       paths: {
         "/v4/domains": { get: { summary: "Get domains", parameters: [] } },
         "/v1/analytics/logs": { post: { summary: "List logs", parameters: [] } },
         "/v3/lists": { post: { summary: "Create a mailing list", parameters: [] } },
+        "/v3/{domain_name}/messages": { post: { summary: "Send an email", parameters: [] } },
       },
     };
     const mockRegisterTool = registerAll(spec, "all");
 
-    const hints = Object.fromEntries(
-      mockRegisterTool.mock.calls.map((c) => [
-        c[0],
-        (c[1] as { annotations?: { readOnlyHint?: boolean } }).annotations?.readOnlyHint,
-      ]),
+    const configs = Object.fromEntries(
+      mockRegisterTool.mock.calls.map((c) => {
+        const { title, annotations } = c[1] as {
+          title?: string;
+          annotations?: Record<string, unknown>;
+        };
+        return [c[0], { title, annotations }];
+      }),
     );
-    expect(hints).toEqual({
-      "get-v4-domains": true,
-      "post-v1-analytics-logs": true,
-      "post-v3-lists": false,
+    expect(configs).toEqual({
+      "get-v4-domains": {
+        title: "Get domains",
+        annotations: { readOnlyHint: true, destructiveHint: false },
+      },
+      "post-v1-analytics-logs": {
+        title: "List logs",
+        annotations: { readOnlyHint: true, destructiveHint: false },
+      },
+      "post-v3-lists": {
+        title: "Create a mailing list",
+        annotations: { readOnlyHint: false, destructiveHint: false },
+      },
+      "post-v3-domain-messages": {
+        title: "Send an email",
+        annotations: { readOnlyHint: false, destructiveHint: true },
+      },
     });
   });
 });

@@ -206,6 +206,42 @@ describe("readOnly classification", () => {
   });
 });
 
+describe("destructive classification", () => {
+  const parsed = endpoints.map((endpoint) => parseEndpointEntry(endpoint));
+  const label = ({ method, path }: { method: string; path: string }) => `${method} ${path}`;
+
+  test("no read-only endpoint is destructive", () => {
+    expect(parsed.filter((e) => e.readOnly && e.destructive).map(label)).toEqual([]);
+  });
+
+  test("sending email and updating existing resources are destructive", () => {
+    expect(parsed.filter((e) => e.destructive).map(label)).toEqual([
+      "POST /v3/{domain_name}/messages",
+      "POST /v3/domains/{domain_name}/messages/{storage_key}",
+      "PUT /v3/domains/{name}/tracking/click",
+      "PUT /v3/domains/{name}/tracking/open",
+      "PUT /v3/domains/{name}/tracking/unsubscribe",
+      "PUT /v3/domains/{domain_name}/webhooks/{webhook_name}",
+      "PUT /v3/routes/{id}",
+      "PUT /v3/lists/{list_address}",
+      "POST /v3/lists/{list_address}/members",
+      "PUT /v3/lists/{list_address}/members/{member_address}",
+      "PUT /v3/{domain_name}/templates/{template_name}",
+      "POST /v3/{domain_name}/templates/{template_name}/versions",
+      "PUT /v3/{domain_name}/templates/{template_name}/versions/{version_name}",
+    ]);
+  });
+
+  test("writes that only add data or re-check DNS are not destructive", () => {
+    expect(parsed.filter((e) => !e.readOnly && !e.destructive).map(label)).toEqual([
+      "PUT /v4/domains/{name}/verify",
+      "POST /v3/domains/{domain}/webhooks",
+      "POST /v3/lists",
+      "POST /v3/{domain_name}/templates",
+    ]);
+  });
+});
+
 describe("schema property key validation against Anthropic API pattern", () => {
   const KEY_PATTERN = /^[a-zA-Z0-9_.-]{1,64}$/;
 
